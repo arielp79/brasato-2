@@ -978,12 +978,10 @@
     function orbitMetrics() {
       const mobile = window.innerWidth <= 980;
       const width = platter.clientWidth || 1;
-      const height = platter.clientHeight || 1;
       return {
-        leftX: width * (mobile ? -0.235 : -0.393),
-        rightX: width * (mobile ? 0.745 : 0.667),
-        sideY: height * (mobile ? 0.054 : -0.273),
-        enterX: width * (mobile ? 0.42 : 0.38),
+        radius: width * (mobile ? 0.28 : 0.8),
+        radiusY: width * (mobile ? -0.28 : -0.15),
+        turn: Math.PI / 2,
         sideScale: 0.5,
         sideBlur: mobile ? 5 : 2,
         sideOpacity: mobile ? 0.55 : 0.62
@@ -991,33 +989,18 @@
     }
 
     function pizzaPose(offset, metrics) {
-      const dir = offset < 0 ? -1 : 1;
       const abs = Math.abs(offset);
-      const sideX = dir < 0 ? metrics.leftX : metrics.rightX;
+      const angle = offset * metrics.turn;
+      const fade = abs <= 1 ? 0 : smooth(Math.min(1, abs - 1));
+      const t = smooth(Math.min(1, abs));
 
-      if (abs <= 1) {
-        const t = smooth(abs);
-        const arc = Math.sin(abs * Math.PI / 2);
-        const rise = 1 - Math.cos(abs * Math.PI / 2);
-        return {
-          x: sideX * arc,
-          y: metrics.sideY * rise,
-          scale: lerp(1, metrics.sideScale, t),
-          blur: lerp(0, metrics.sideBlur, t),
-          opacity: lerp(1, metrics.sideOpacity, t),
-          z: Math.round(30 - abs * 10)
-        };
-      }
-
-      const extra = Math.min(1, abs - 1);
-      const t = smooth(extra);
       return {
-        x: sideX + dir * metrics.enterX * t,
-        y: metrics.sideY,
-        scale: lerp(metrics.sideScale, metrics.sideScale * 0.86, t),
-        blur: metrics.sideBlur,
-        opacity: lerp(metrics.sideOpacity, 0, t),
-        z: Math.round(12 - extra * 6)
+        x: Math.sin(angle) * metrics.radius,
+        y: (1 - Math.cos(angle)) * metrics.radiusY,
+        scale: abs <= 1 ? lerp(1, metrics.sideScale, t) : lerp(metrics.sideScale, metrics.sideScale * 0.86, fade),
+        blur: abs <= 1 ? lerp(0, metrics.sideBlur, t) : metrics.sideBlur,
+        opacity: abs <= 1 ? lerp(1, metrics.sideOpacity, t) : lerp(metrics.sideOpacity, 0, fade),
+        z: Math.round(30 - abs * 10)
       };
     }
 
