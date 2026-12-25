@@ -63,6 +63,11 @@
       max-width: 100%;
     }
 
+    .mobile-intro,
+    .mobile-slides {
+      display: none;
+    }
+
     .scroll-space {
       position: relative;
       height: 800vh;
@@ -520,211 +525,6 @@
       height: 20px;
     }
 
-    @media (max-width: 980px) {
-      :root {
-        --header-h: 92px;
-        --nav-h: 96px;
-      }
-
-      .hero {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-        align-items: end;
-        padding: calc(var(--header-h) + 4px) 20px calc(var(--nav-h) + 36px);
-      }
-
-      .info {
-        position: relative;
-        left: auto;
-        top: auto;
-        transform: none;
-      }
-
-      .visual {
-        position: relative;
-        inset: auto;
-        order: -1;
-        min-height: 0;
-      }
-
-      .stage::after {
-        background: linear-gradient(180deg, transparent 42%, rgba(10, 6, 4, 0.55) 68%, rgba(10, 6, 4, 0.82) 100%);
-      }
-
-      .table-bg {
-        left: 50%;
-        top: 46%;
-        width: 128%;
-        height: 128%;
-      }
-
-      .platter {
-        width: min(78%, 420px);
-        transform: none;
-      }
-
-      .pizza-orbit-sizer img,
-      .pizza-orbit-item img {
-        width: 108%;
-        margin-left: -4%;
-        max-height: 34vh;
-        object-fit: contain;
-      }
-
-      .giant {
-        left: 50%;
-        top: 36%;
-        font-size: min(8.2rem, calc(108vw / (var(--chars, 5) * 0.54)));
-        color: rgba(255, 255, 255, 0.16);
-      }
-
-      .info {
-        max-width: none;
-        width: 100%;
-        padding: 0 4px 4px;
-      }
-
-      .pizza-name {
-        font-size: clamp(2.5rem, 11vw, 3.6rem);
-        margin-bottom: 10px;
-      }
-
-      .ingredients {
-        font-size: 0.95rem;
-        margin-bottom: 12px;
-        max-width: 42ch;
-      }
-
-      .price {
-        font-size: 1.28rem;
-        margin-bottom: 14px;
-      }
-
-      .cta {
-        height: 46px;
-      }
-
-      .side-arrow {
-        display: none;
-      }
-
-      .note {
-        left: 16px;
-        right: 16px;
-        bottom: calc(var(--nav-h) + 4px);
-        max-width: none;
-        text-align: center;
-        font-size: 0.62rem;
-      }
-
-      .scroll-hint {
-        bottom: calc(var(--nav-h) + 42px);
-      }
-
-      .hero {
-        padding-bottom: calc(var(--nav-h) + 58px);
-      }
-
-      .header-meta {
-        font-size: 0.78rem;
-        gap: 12px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .header {
-        padding: 0 16px;
-      }
-
-      .logo {
-        height: 57px;
-      }
-
-      .header-meta {
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 2px;
-        line-height: 1.2;
-      }
-
-      .hero {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-
-      .badges {
-        margin-bottom: 10px;
-      }
-
-      .nav {
-        width: calc(100% - 20px);
-        justify-content: space-between;
-        gap: 8px;
-        padding: 8px;
-        bottom: 12px;
-      }
-
-      .thumbs {
-        gap: 6px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        min-width: 0;
-        flex: 1 1 auto;
-        max-width: calc(100% - 96px);
-        padding: 4px 2px;
-      }
-
-      .thumbs::-webkit-scrollbar {
-        display: none;
-      }
-
-      .thumb {
-        width: 42px;
-        height: 42px;
-        flex: 0 0 auto;
-      }
-
-      .arrow {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 auto;
-      }
-    }
-
-    @media (max-width: 420px) {
-      .thumb {
-        width: 34px;
-        height: 34px;
-      }
-
-      .thumbs {
-        gap: 4px;
-        min-width: 0;
-        flex: 1 1 auto;
-        max-width: calc(100% - 80px);
-      }
-
-      .arrow {
-        width: 34px;
-        height: 34px;
-      }
-    }
-
-    @media (max-width: 980px) and (max-height: 700px) {
-      .pizza-orbit-sizer img,
-      .pizza-orbit-item img {
-        max-height: 32vh;
-      }
-
-      .pizza-name {
-        font-size: 2.2rem;
-      }
-
-      .note {
-        display: none;
-      }
-    }
-
     @media (max-height: 720px) and (min-width: 981px) {
       .platter {
         width: min(39vw, 510px);
@@ -750,10 +550,16 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="mobile.css" />
 </head>
 <body>
+  <section class="mobile-intro" id="mobileIntro" aria-label="Brasato">
+    <img src="logo-brasato-blanco.svg" alt="Brasato" width="217" height="93" />
+    <p class="mobile-intro-hint" id="mobileIntroHint">Desliza ↓</p>
+  </section>
   <div class="scroll-space" id="scrollSpace">
     <main class="stage" id="stage">
+      <div class="mobile-slides" id="mobileSlides" aria-hidden="true"></div>
       <div class="bg" id="bg"></div>
       <img class="table-bg" src="fondo mesa 2.png" alt="" width="2688" height="1512" />
       <div class="grain" aria-hidden="true"></div>
@@ -901,6 +707,7 @@
     const giant = document.getElementById("giant");
     const info = document.getElementById("info");
     const pizzaOrbit = document.getElementById("pizzaOrbit");
+    const mobileSlides = document.getElementById("mobileSlides");
     const platter = document.querySelector(".platter");
     const pizzaName = document.getElementById("pizzaName");
     const menuNumber = document.getElementById("menuNumber");
@@ -909,10 +716,81 @@
     const orderBtn = document.getElementById("orderBtn");
     const thumbsWrap = document.getElementById("thumbs");
     const scrollHint = document.getElementById("scrollHint");
+    const mobileIntroHint = document.getElementById("mobileIntroHint");
 
     let index = 0;
     let ticking = false;
+    let snapLock = false;
+    let snapTarget = 0;
+    let snapTimer = 0;
+    let lastScrollY = window.scrollY;
+    let touching = false;
     const orbitItems = [];
+
+    function isMobileView() {
+      return window.innerWidth <= 980;
+    }
+
+    function pizzaScrollTop(pizzaIndex) {
+      return introOffset() + pizzaIndex * viewportHeight();
+    }
+
+    function mobileVisualProgress() {
+      const raw = scrollProgress();
+      if (reduceMotion || raw <= 0 || raw >= pizzas.length - 1) return raw;
+      const base = Math.floor(raw);
+      const t = raw - base;
+      return base + t * t * t;
+    }
+
+    function snapMobileTo(top) {
+      const target = Math.max(0, top);
+      if (Math.abs(window.scrollY - target) < 2) {
+        snapLock = false;
+        return;
+      }
+      snapLock = true;
+      snapTarget = target;
+      window.scrollTo({
+        top: target,
+        behavior: reduceMotion ? "auto" : "smooth"
+      });
+    }
+
+    function snapMobileIdle() {
+      if (!isMobileView() || snapLock || touching) return;
+      const y = window.scrollY;
+      const intro = introOffset();
+
+      if (y < intro) {
+        snapMobileTo(y > intro * 0.5 ? intro : 0);
+        return;
+      }
+
+      const raw = Math.min(pizzas.length - 1, Math.max(0, (y - intro) / viewportHeight()));
+      snapMobileTo(pizzaScrollTop(Math.round(raw)));
+    }
+
+    function commitMobileSnap() {
+      if (!isMobileView() || snapLock) return;
+      const y = window.scrollY;
+      const intro = introOffset();
+      const direction = y - lastScrollY;
+
+      if (y < intro) {
+        if (direction > 0 && y >= intro * 0.5) snapMobileTo(intro);
+        if (direction < 0 && y <= intro * 0.5) snapMobileTo(0);
+        return;
+      }
+
+      const raw = (y - intro) / viewportHeight();
+      if (raw <= 0 || raw >= pizzas.length - 1) return;
+      const base = Math.floor(raw);
+      const t = raw - base;
+
+      if (direction > 0 && t >= 0.5) snapMobileTo(pizzaScrollTop(base + 1));
+      if (direction < 0 && t <= 0.5) snapMobileTo(pizzaScrollTop(base));
+    }
 
     function whatsappUrl(pizza) {
       const text = `Hola Brasato! Quiero pedir la pizza ${pizza.name} (N° ${pizza.number} - ${pizza.price}).`;
@@ -923,8 +801,14 @@
       return window.innerHeight || document.documentElement.clientHeight;
     }
 
+    function introOffset() {
+      if (window.innerWidth > 980) return 0;
+      const intro = document.getElementById("mobileIntro");
+      return intro ? intro.offsetHeight : 0;
+    }
+
     function scrollProgress() {
-      const raw = window.scrollY / viewportHeight();
+      const raw = (window.scrollY - introOffset()) / viewportHeight();
       return Math.min(pizzas.length - 1, Math.max(0, raw));
     }
 
@@ -1004,7 +888,50 @@
       };
     }
 
+    function fitMobileNames() {
+      const names = mobileSlides.querySelectorAll(".mobile-slide-name");
+
+      if (window.innerWidth > 980) {
+        names.forEach((name) => {
+          name.style.fontSize = "";
+          name.style.left = "";
+        });
+        return;
+      }
+
+      const target = viewportHeight();
+      names.forEach((name) => {
+        name.style.fontSize = "100px";
+        const measured = name.scrollWidth || 1;
+        name.style.fontSize = `${100 * (target / measured)}px`;
+        const fitted = name.scrollWidth || 1;
+        if (Math.abs(fitted - target) > 1) {
+          name.style.fontSize = `${parseFloat(name.style.fontSize) * (target / fitted)}px`;
+        }
+        name.style.fontSize = `${parseFloat(name.style.fontSize) * 0.81}px`;
+        name.style.left = `${name.offsetHeight / 2 + window.innerWidth * 0.1}px`;
+      });
+    }
+
+    function layoutMobileSlides() {
+      const progress = mobileVisualProgress();
+      const slides = mobileSlides.children;
+
+      [...slides].forEach((slide, i) => {
+        const offset = i - progress;
+        const visible = offset > -1 && offset < 1;
+        slide.style.transform = `translateY(${offset * 100}%)`;
+        slide.style.visibility = visible ? "visible" : "hidden";
+        slide.style.zIndex = String(10 - Math.round(Math.abs(offset) * 5));
+      });
+    }
+
     function layoutPizzas() {
+      if (window.innerWidth <= 980) {
+        layoutMobileSlides();
+        return;
+      }
+
       const progress = reduceMotion ? indexFromScroll() : scrollProgress();
       const metrics = orbitMetrics();
 
@@ -1041,14 +968,34 @@
 
     function scrollToPizza(nextIndex) {
       const target = Math.min(pizzas.length - 1, Math.max(0, nextIndex));
+      const top = pizzaScrollTop(target);
+      if (isMobileView()) {
+        snapMobileTo(top);
+        return;
+      }
       window.scrollTo({
-        top: target * viewportHeight(),
+        top,
         behavior: reduceMotion ? "auto" : "smooth"
       });
     }
 
     function updateHint() {
-      const fade = Math.max(0, 1 - window.scrollY / 90);
+      if (mobileIntroHint) {
+        mobileIntroHint.style.opacity = String(Math.max(0, 1 - window.scrollY / 90));
+      }
+
+      if (isMobileView()) {
+        if (window.scrollY < introOffset() - 8) {
+          scrollHint.style.opacity = "0";
+          return;
+        }
+        const raw = scrollProgress();
+        const dist = Math.abs(raw - Math.round(raw));
+        scrollHint.style.opacity = String(Math.max(0, 1 - dist / 0.18));
+        return;
+      }
+
+      const fade = Math.max(0, 1 - Math.max(0, window.scrollY - introOffset()) / 90);
       scrollHint.style.opacity = String(fade);
     }
 
@@ -1060,6 +1007,17 @@
         layoutPizzas();
         const nextIndex = indexFromScroll();
         if (nextIndex !== index) showPizza(nextIndex);
+
+        if (isMobileView()) {
+          if (snapLock && Math.abs(window.scrollY - snapTarget) < 3) snapLock = false;
+          if (!snapLock) {
+            commitMobileSnap();
+            clearTimeout(snapTimer);
+            snapTimer = setTimeout(snapMobileIdle, 140);
+          }
+        }
+
+        lastScrollY = window.scrollY;
         ticking = false;
       });
     }
@@ -1076,6 +1034,12 @@
       item.appendChild(img);
       pizzaOrbit.appendChild(item);
       orbitItems.push(item);
+
+      const slide = document.createElement("div");
+      slide.className = "mobile-slide";
+      slide.style.background = pizza.background;
+      slide.innerHTML = `<span class="mobile-slide-name" style="--chars: ${pizza.name.length}">${pizza.name}</span><img src="${pizza.image}" alt="" width="2720" height="1530" />`;
+      mobileSlides.appendChild(slide);
 
       const btn = document.createElement("button");
       btn.className = "thumb" + (i === 0 ? " is-active" : "");
@@ -1107,11 +1071,34 @@
     });
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("scrollend", () => {
+      if (isMobileView()) snapMobileIdle();
+    });
+    window.addEventListener("touchstart", () => {
+      touching = true;
+    }, { passive: true });
+    window.addEventListener("touchend", () => {
+      touching = false;
+      if (isMobileView()) {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(snapMobileIdle, 140);
+      }
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      fitMobileNames();
+      onScroll();
+    });
 
     applyPizza(pizzas[0]);
+    fitMobileNames();
     layoutPizzas();
     updateHint();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        fitMobileNames();
+        layoutPizzas();
+      });
+    }
   </script>
 </body>
 </html>
