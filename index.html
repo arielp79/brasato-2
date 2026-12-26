@@ -440,12 +440,10 @@
     }
 
     .thumb img {
-      width: 190%;
-      max-width: none;
-      height: 190%;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       object-position: center;
-      margin: -45%;
     }
 
     .thumb:hover,
@@ -598,7 +596,7 @@
           <div class="platter">
             <div class="pizza-orbit" id="pizzaOrbit">
               <div class="pizza-orbit-sizer" aria-hidden="true">
-                <img src="pizza1.webp" alt="" width="2720" height="1530" />
+                <img alt="" width="2720" height="1530" />
               </div>
             </div>
           </div>
@@ -916,16 +914,55 @@
       });
     }
 
+    function loadSlideImage(slide) {
+      if (!slide) return;
+      const img = slide.querySelector("img");
+      if (img && img.dataset.src && !img.getAttribute("src")) {
+        img.src = img.dataset.src;
+      }
+    }
+
+    function loadSlidesAround(center) {
+      const slides = mobileSlides.children;
+      for (let i = center - 1; i <= center + 1; i++) {
+        if (i >= 0 && i < slides.length) loadSlideImage(slides[i]);
+      }
+    }
+
     function layoutMobileSlides() {
       const progress = mobileVisualProgress();
       const slides = mobileSlides.children;
+      const nearPizzas = window.scrollY > introOffset() - viewportHeight() * 0.35;
 
       [...slides].forEach((slide, i) => {
         const offset = i - progress;
         const visible = offset > -1 && offset < 1;
+        if (nearPizzas && Math.abs(offset) < 1.25) loadSlideImage(slide);
         slide.style.transform = `translateY(${offset * 100}%)`;
         slide.style.visibility = visible ? "visible" : "hidden";
         slide.style.zIndex = String(10 - Math.round(Math.abs(offset) * 5));
+      });
+    }
+
+    function ensureOrbit() {
+      if (isMobileView()) return;
+
+      const sizerImg = document.querySelector(".pizza-orbit-sizer img");
+      if (sizerImg && !sizerImg.getAttribute("src")) sizerImg.src = pizzas[0].image;
+      if (orbitItems.length) return;
+
+      pizzas.forEach((pizza, i) => {
+        const item = document.createElement("div");
+        item.className = "pizza-orbit-item";
+        item.setAttribute("aria-hidden", i === 0 ? "false" : "true");
+        const img = document.createElement("img");
+        img.src = pizza.image;
+        img.alt = i === 0 ? pizzaLabel(pizza) : "";
+        img.width = 2720;
+        img.height = 1530;
+        item.appendChild(img);
+        pizzaOrbit.appendChild(item);
+        orbitItems.push(item);
       });
     }
 
@@ -973,6 +1010,7 @@
       const target = Math.min(pizzas.length - 1, Math.max(0, nextIndex));
       const top = pizzaScrollTop(target);
       if (isMobileView()) {
+        loadSlidesAround(target);
         snapMobileTo(top);
         return;
       }
@@ -1026,22 +1064,10 @@
     }
 
     pizzas.forEach((pizza, i) => {
-      const item = document.createElement("div");
-      item.className = "pizza-orbit-item";
-      item.setAttribute("aria-hidden", i === 0 ? "false" : "true");
-      const img = document.createElement("img");
-      img.src = pizza.image;
-      img.alt = i === 0 ? pizzaLabel(pizza) : "";
-      img.width = 2720;
-      img.height = 1530;
-      item.appendChild(img);
-      pizzaOrbit.appendChild(item);
-      orbitItems.push(item);
-
       const slide = document.createElement("div");
       slide.className = "mobile-slide";
       slide.style.background = pizza.background;
-      slide.innerHTML = `<span class="mobile-slide-name" style="--chars: ${pizza.name.length}">${pizza.name}</span><img src="${pizza.image}" alt="" width="2720" height="1530" />`;
+      slide.innerHTML = `<span class="mobile-slide-name" style="--chars: ${pizza.name.length}">${pizza.name}</span><img data-src="${pizza.image}" alt="" width="2720" height="1530" />`;
       mobileSlides.appendChild(slide);
 
       const btn = document.createElement("button");
@@ -1049,12 +1075,12 @@
       btn.type = "button";
       btn.setAttribute("aria-label", `Ver pizza ${pizza.name}`);
       btn.setAttribute("aria-current", i === 0 ? "true" : "false");
-      btn.innerHTML = `<img src="${pizza.image}" alt="" />`;
-      btn.addEventListener("click", () => scrollToPizza(i));
+      btn.innerHTML = `<img src="${pizza.image.replace(/\.webp$/, "-thumb.webp")}" alt="" width="128" height="128" />`;
+      btn.addEventListener("click", () => {
+        loadSlidesAround(i);
+        scrollToPizza(i);
+      });
       thumbsWrap.appendChild(btn);
-
-      const preload = new Image();
-      preload.src = pizza.image;
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => scrollToPizza(index + 1));
@@ -1088,10 +1114,12 @@
       }
     }, { passive: true });
     window.addEventListener("resize", () => {
+      ensureOrbit();
       fitMobileNames();
       onScroll();
     });
 
+    ensureOrbit();
     applyPizza(pizzas[0]);
     fitMobileNames();
     layoutPizzas();
