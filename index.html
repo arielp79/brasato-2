@@ -8,7 +8,7 @@
   <title>Brasato — Pizzería artesanal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --gold: #f5d328;
@@ -727,6 +727,7 @@
     let lastScrollY = window.scrollY;
     let touching = false;
     let scrollDir = 1;
+    const SNAP_MID = 0.35;
     const orbitItems = [];
 
     function isMobileView() {
@@ -765,8 +766,8 @@
       const maxIndex = pizzas.length - 1;
       if (raw > maxIndex) return maxIndex;
       const delta = raw - index;
-      if (delta >= 0.5) return Math.min(maxIndex, index + 1);
-      if (delta <= -0.5) return Math.max(0, index - 1);
+      if (delta >= SNAP_MID) return Math.min(maxIndex, index + 1);
+      if (delta <= -SNAP_MID) return Math.max(0, index - 1);
       return index;
     }
 
@@ -804,9 +805,9 @@
       }
 
       const delta = raw - index;
-      if (direction > 0 && delta >= 0.5) {
+      if (direction > 0 && delta >= SNAP_MID) {
         snapMobileTo(pizzaScrollTop(Math.min(maxIndex, index + 1)));
-      } else if (direction < 0 && delta <= -0.5) {
+      } else if (direction < 0 && delta <= -SNAP_MID) {
         snapMobileTo(pizzaScrollTop(Math.max(0, index - 1)));
       }
     }
@@ -952,18 +953,15 @@
       }
     }
 
-    function preloadMobilePizzaImages() {
-      if (!isMobileView()) return;
-      [...mobileSlides.children].forEach(loadSlideImage);
-    }
-
     function layoutMobileSlides() {
       const progress = mobileVisualProgress();
       const slides = mobileSlides.children;
+      const nearPizzas = window.scrollY > introOffset() - viewportHeight() * 0.35;
 
       [...slides].forEach((slide, i) => {
         const offset = i - progress;
         const abs = Math.abs(offset);
+        if (nearPizzas && abs < 1.25) loadSlideImage(slide);
         const name = slide.querySelector(".mobile-slide-name");
         if (name) name.style.opacity = String(Math.max(0, 1 - abs * 1.4));
         slide.style.opacity = String(Math.max(0, 1 - abs));
@@ -1125,7 +1123,7 @@
       const slide = document.createElement("div");
       slide.className = "mobile-slide";
       slide.style.background = pizza.background;
-      slide.innerHTML = `<span class="mobile-slide-name" style="--chars: ${pizza.name.length}">${pizza.name}</span><img data-src="${pizza.image}" alt="" width="2720" height="1530" />`;
+      slide.innerHTML = `<span class="mobile-slide-name" style="--chars: ${pizza.name.length}">${pizza.name}</span><img data-src="${pizza.image.replace(/\.webp$/, "-m.webp")}" alt="" width="1200" height="675" />`;
       mobileSlides.appendChild(slide);
 
       const btn = document.createElement("button");
@@ -1175,7 +1173,6 @@
     window.addEventListener("resize", () => {
       if (!isMobileView()) clearMobileInfoScrub();
       ensureOrbit();
-      preloadMobilePizzaImages();
       fitMobileNames();
       onScroll();
     });
@@ -1190,7 +1187,6 @@
     }
 
     ensureOrbit();
-    preloadMobilePizzaImages();
     applyPizza(pizzas[0]);
     if (isMobileView()) syncMobileScrub();
     fitMobileNames();
