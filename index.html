@@ -726,7 +726,6 @@
     let snapTimer = 0;
     let lastScrollY = window.scrollY;
     let touching = false;
-    let infoFadeTimer = 0;
     const orbitItems = [];
 
     function isMobileView() {
@@ -737,12 +736,17 @@
       return introOffset() + pizzaIndex * viewportHeight();
     }
 
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - 4 * Math.pow(1 - t, 3);
+    }
+
     function mobileVisualProgress() {
       const raw = scrollProgress();
-      if (reduceMotion || raw <= 0 || raw >= pizzas.length - 1) return raw;
+      if (reduceMotion) return raw;
       const base = Math.floor(raw);
       const t = raw - base;
-      return base + t * t * t;
+      if (t === 0) return raw;
+      return base + easeInOutCubic(t);
     }
 
     function snapMobileTo(top) {
@@ -786,7 +790,11 @@
       }
 
       const raw = (y - intro) / viewportHeight();
-      if (raw <= 0 || raw >= pizzas.length - 1) return;
+      if (raw >= pizzas.length - 1) {
+        snapMobileTo(pizzaScrollTop(pizzas.length - 1));
+        return;
+      }
+      if (raw <= 0) return;
       const base = Math.floor(raw);
       const t = raw - base;
 
@@ -1001,33 +1009,6 @@
       const dir = direction || (nextIndex > index ? "next" : "prev");
       const pizza = pizzas[nextIndex];
 
-      if (isMobileView()) {
-        index = nextIndex;
-        [...thumbsWrap.children].forEach((thumb, i) => {
-          const active = i === index;
-          thumb.classList.toggle("is-active", active);
-          thumb.setAttribute("aria-current", active ? "true" : "false");
-        });
-        const activeThumb = thumbsWrap.children[index];
-        if (activeThumb) {
-          const left = activeThumb.offsetLeft - (thumbsWrap.clientWidth - activeThumb.clientWidth) / 2;
-          thumbsWrap.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
-        }
-        if (reduceMotion) {
-          applyPizza(pizza);
-          return;
-        }
-        info.classList.add(dir === "next" ? "is-out-next" : "is-out-prev");
-        clearTimeout(infoFadeTimer);
-        infoFadeTimer = setTimeout(() => {
-          applyPizza(pizza);
-          requestAnimationFrame(() => {
-            info.classList.remove("is-out-next", "is-out-prev");
-          });
-        }, 200);
-        return;
-      }
-
       if (!reduceMotion) {
         giant.classList.add(dir === "next" ? "is-out-next" : "is-out-prev");
         info.classList.add(dir === "next" ? "is-out-next" : "is-out-prev");
@@ -1042,6 +1023,23 @@
           giant.classList.remove("is-out-next", "is-out-prev");
           info.classList.remove("is-out-next", "is-out-prev");
         });
+      }
+    }
+
+    function clearMobileInfoScrub() {
+      info.style.opacity = "";
+      info.classList.remove("is-out-next", "is-out-prev");
+    }
+
+    function syncMobileScrub() {
+      const progress = mobileVisualProgress();
+      const nearest = Math.min(pizzas.length - 1, Math.max(0, Math.round(progress)));
+      const dist = Math.abs(progress - nearest);
+      info.style.opacity = reduceMotion ? "1" : String(Math.max(0, 1 - dist * 2));
+
+      if (nearest !== index) {
+        index = nearest;
+        applyPizza(pizzas[index]);
       }
     }
 
@@ -1085,16 +1083,18 @@
       requestAnimationFrame(() => {
         updateHint();
         layoutPizzas();
-        const nextIndex = indexFromScroll();
-        if (nextIndex !== index) showPizza(nextIndex);
 
         if (isMobileView()) {
+          syncMobileScrub();
           if (snapLock && Math.abs(window.scrollY - snapTarget) < 3) snapLock = false;
           if (!snapLock) {
             commitMobileSnap();
             clearTimeout(snapTimer);
             snapTimer = setTimeout(snapMobileIdle, 140);
           }
+        } else {
+          const nextIndex = indexFromScroll();
+          if (nextIndex !== index) showPizza(nextIndex);
         }
 
         lastScrollY = window.scrollY;
@@ -1153,6 +1153,7 @@
       }
     }, { passive: true });
     window.addEventListener("resize", () => {
+      if (!isMobileView()) clearMobileInfoScrub();
       ensureOrbit();
       preloadMobilePizzaImages();
       fitMobileNames();
@@ -1164,12 +1165,14 @@
         if (!isMobileView()) return;
         fitMobileNames();
         layoutPizzas();
+        syncMobileScrub();
       });
     }
 
     ensureOrbit();
     preloadMobilePizzaImages();
     applyPizza(pizzas[0]);
+    if (isMobileView()) syncMobileScrub();
     fitMobileNames();
     layoutPizzas();
     updateHint();
