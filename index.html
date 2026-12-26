@@ -726,6 +726,7 @@
     let snapTimer = 0;
     let lastScrollY = window.scrollY;
     let touching = false;
+    let infoFadeTimer = 0;
     const orbitItems = [];
 
     function isMobileView() {
@@ -799,6 +800,10 @@
     }
 
     function viewportHeight() {
+      if (isMobileView()) {
+        const stage = document.getElementById("stage");
+        if (stage && stage.clientHeight) return stage.clientHeight;
+      }
       return window.innerHeight || document.documentElement.clientHeight;
     }
 
@@ -814,7 +819,8 @@
     }
 
     function indexFromScroll() {
-      return Math.min(pizzas.length - 1, Math.max(0, Math.round(scrollProgress())));
+      const raw = isMobileView() ? mobileVisualProgress() : scrollProgress();
+      return Math.min(pizzas.length - 1, Math.max(0, Math.round(raw)));
     }
 
     function pizzaLabel(pizza) {
@@ -929,18 +935,24 @@
       }
     }
 
+    function preloadMobilePizzaImages() {
+      if (!isMobileView()) return;
+      [...mobileSlides.children].forEach(loadSlideImage);
+    }
+
     function layoutMobileSlides() {
       const progress = mobileVisualProgress();
       const slides = mobileSlides.children;
-      const nearPizzas = window.scrollY > introOffset() - viewportHeight() * 0.35;
 
       [...slides].forEach((slide, i) => {
         const offset = i - progress;
-        const visible = offset > -1 && offset < 1;
-        if (nearPizzas && Math.abs(offset) < 1.25) loadSlideImage(slide);
+        const abs = Math.abs(offset);
+        const name = slide.querySelector(".mobile-slide-name");
+        if (name) name.style.opacity = String(Math.max(0, 1 - abs * 1.4));
+        slide.style.opacity = String(Math.max(0, 1 - abs));
         slide.style.transform = `translateY(${offset * 100}%)`;
-        slide.style.visibility = visible ? "visible" : "hidden";
-        slide.style.zIndex = String(10 - Math.round(Math.abs(offset) * 5));
+        slide.style.visibility = abs < 1 ? "visible" : "hidden";
+        slide.style.zIndex = String(10 - Math.round(abs * 5));
       });
     }
 
@@ -988,6 +1000,33 @@
       if (nextIndex === index) return;
       const dir = direction || (nextIndex > index ? "next" : "prev");
       const pizza = pizzas[nextIndex];
+
+      if (isMobileView()) {
+        index = nextIndex;
+        [...thumbsWrap.children].forEach((thumb, i) => {
+          const active = i === index;
+          thumb.classList.toggle("is-active", active);
+          thumb.setAttribute("aria-current", active ? "true" : "false");
+        });
+        const activeThumb = thumbsWrap.children[index];
+        if (activeThumb) {
+          const left = activeThumb.offsetLeft - (thumbsWrap.clientWidth - activeThumb.clientWidth) / 2;
+          thumbsWrap.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
+        }
+        if (reduceMotion) {
+          applyPizza(pizza);
+          return;
+        }
+        info.classList.add(dir === "next" ? "is-out-next" : "is-out-prev");
+        clearTimeout(infoFadeTimer);
+        infoFadeTimer = setTimeout(() => {
+          applyPizza(pizza);
+          requestAnimationFrame(() => {
+            info.classList.remove("is-out-next", "is-out-prev");
+          });
+        }, 200);
+        return;
+      }
 
       if (!reduceMotion) {
         giant.classList.add(dir === "next" ? "is-out-next" : "is-out-prev");
@@ -1115,11 +1154,21 @@
     }, { passive: true });
     window.addEventListener("resize", () => {
       ensureOrbit();
+      preloadMobilePizzaImages();
       fitMobileNames();
       onScroll();
     });
 
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (!isMobileView()) return;
+        fitMobileNames();
+        layoutPizzas();
+      });
+    }
+
     ensureOrbit();
+    preloadMobilePizzaImages();
     applyPizza(pizzas[0]);
     fitMobileNames();
     layoutPizzas();
